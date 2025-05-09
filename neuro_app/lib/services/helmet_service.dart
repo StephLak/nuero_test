@@ -108,32 +108,89 @@ class HelmetServiceImpl implements HelmetService {
     try {
       final Map<String, dynamic> jsonData = jsonDecode(message as String);
       final response = HelmetResponse.fromJson(jsonData);
-      _responseController.add(response);
+      _responseController.add(
+        response,
+      ); // Notify ViewModel about the raw response
 
-      // Handle connection status specifically for "pair" response
+      // Update connection status based on specific responses
       if (response.status == 'connected') {
         _updateConnectionStatus(AppConnectionStatus.connected);
-      }
-      if (response.status == 'not_connected') {
-        // This might happen if we send a command before pairing is fully confirmed
-        // or if simulator loses connection state.
+      } else if (response.status == 'not_connected') {
+        // This might be a response to a command sent when not paired,
+        // or if the simulator lost connection state.
         _updateConnectionStatus(AppConnectionStatus.disconnected);
       }
 
-      // Try to complete a pending command
-      // The key in _pendingCommands is the string representation of HelmetCommandType
-      String commandKey = response.status; // e.g. "start", "pause"
-      if (response.status == "connected") {
-        commandKey = HelmetCommandType.pair.name;
+      // Determine the original command key used for the pending command
+      // This key matches HelmetCommandType.X.name
+      String originalCommandKeyToComplete;
+
+      switch (response.status) {
+        case "connected": // This is the status from simulator for a successful "pair" command
+          originalCommandKeyToComplete = HelmetCommandType.pair.name;
+          break;
+        case "start":
+          originalCommandKeyToComplete = HelmetCommandType.start.name;
+          break;
+        case "pause":
+          originalCommandKeyToComplete = HelmetCommandType.pause.name;
+          break;
+        case "stop":
+          originalCommandKeyToComplete = HelmetCommandType.stop.name;
+          break;
+        case "continue": // Simulator's response status is "continue"
+          originalCommandKeyToComplete =
+              HelmetCommandType
+                  .continueCmd
+                  .name; // Flutter's internal command enum name
+          break;
+        // For other responses like "not_running", "not_paused", or error responses,
+        // they don't directly confirm a command in the same way.
+        // We typically let the command timeout if no positive confirmation is received.
+        default:
+          // If the response status doesn't match a known successful command acknowledgement,
+          // we don't try to complete a pending command based on it.
+          // The command will likely time out if no other matching response is received.
+          if (kDebugMode) {
+            print(
+              'HelmetService: Received unhandled status for pending command completion: ${response.status}',
+            );
+          }
+          return; // Exit early if no direct command completion logic for this status
       }
 
-      if (_pendingCommands.containsKey(commandKey) &&
-          !_pendingCommands[commandKey]!.isCompleted) {
-        _pendingCommands[commandKey]!.complete(true);
+      if (_pendingCommands.containsKey(originalCommandKeyToComplete)) {
+        if (!_pendingCommands[originalCommandKeyToComplete]!.isCompleted) {
+          _pendingCommands[originalCommandKeyToComplete]!.complete(
+            true,
+          ); // Mark as success
+          if (kDebugMode) {
+            print(
+              'HelmetService: Completed pending command for "$originalCommandKeyToComplete" based on response status "${response.status}"',
+            );
+          }
+          _pendingCommands.remove(originalCommandKeyToComplete); // Clean up
+        } else {
+          if (kDebugMode) {
+            print(
+              'HelmetService: Pending command for "$originalCommandKeyToComplete" was already completed. Current response: ${response.status}',
+            );
+          }
+        }
+      } else {
+        // This can happen if a status message is received that doesn't correspond to a pending command
+        // (e.g., an unsolicited "stop" from the simulator's auto-timer).
+        if (kDebugMode) {
+          print(
+            'HelmetService: No pending command found for key "$originalCommandKeyToComplete" (derived from response "${response.status}"). This might be an unsolicited message. Pending keys: ${_pendingCommands.keys}',
+          );
+        }
       }
     } catch (e) {
       if (kDebugMode) print('HelmetService: Error parsing message: $e');
-      _responseController.addError('Error parsing message: $e');
+      _responseController.addError(
+        'Error parsing message: $e',
+      ); // Notify ViewModel
     }
   }
 
@@ -151,9 +208,17 @@ class HelmetServiceImpl implements HelmetService {
     if (kDebugMode) print('HelmetService: Manually disconnected.');
   }
 
+  // Ensure _getCommandPayload is correct (it likely already is from previous steps):
   Map<String, String> _getCommandPayload(HelmetCommandType command) {
-    String commandString = command.name;
-    if (command == HelmetCommandType.continueCmd) commandString = "continue";
+    String commandString =
+        command.name; // e.g., "start", "pause", "continueCmd", "pair"
+    // The simulator expects "continue" for the continue command.
+    if (command == HelmetCommandType.continueCmd) {
+      commandString = "continue";
+    }
+    // For other commands (pair, start, stop, pause), their .name can be used directly
+    // if they match the simulator's expected command string.
+    // As per task, "pair", "start", "pause", "stop" match their names.
     return {"command": commandString};
   }
 

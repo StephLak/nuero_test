@@ -19,6 +19,7 @@ class MyApp extends StatelessWidget {
       create: (context) => HelmetViewModel(),
       child: MaterialApp(
         title: 'Helmet Control',
+        debugShowCheckedModeBanner: false,
         theme: ThemeData.dark().copyWith(
           primaryColor: Colors.teal,
           colorScheme: ColorScheme.fromSwatch(
