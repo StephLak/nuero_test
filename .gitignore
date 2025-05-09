@@ -22,7 +22,6 @@ dist/ # Also common for Python distribution outputs
 downloads/
 eggs/
 .eggs/
-lib/
 lib64/
 parts/
 sdist/
@@ -54,3 +53,35 @@ package-lock.json # If you use yarn.lock, or vice-versa. Commit one or the other
 coverage/
 dist/ # Common build output directory
 .env # Environment variables - sensitive
+
+# Flutter
+# Built artifacts and packages
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+/build/
+/ios/Pods/
+/ios/.symlinks/
+/ios/Flutter/App.framework
+/ios/Flutter/Flutter.framework
+/ios/Flutter/Generated.xcconfig
+/ios/Flutter/flutter_export_environment.sh
+/ios/Runner/GeneratedPluginRegistrant.*
+/ios/Runner/Info.plist # If you manage Info.plist via XCode and don't want generated versions
+# /ios/Runner.xcodeproj/project.xcworkspace/ # Usually committed, but can be ignored if generated
+# /ios/Runner.xcworkspace/ # Usually committed
+# /android/.gradle/
+/android/app/build/
+/android/build/
+/android/key.properties # Local signing keys
+/android/local.properties
+/android/gradlew
+/android/gradlew.bat
+/android/gradle/wrapper/gradle-wrapper.jar # Often committed, but can be ignored
+# /android/app/google-services.json # If downloaded from Firebase, sensitive
+# Flutter web specific (if applicable)
+# /web/build/
+# /web/dart_tool/
