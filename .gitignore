@@ -43,3 +43,14 @@ MANIFEST
 desktop.ini
 .ゴミ箱/
 .Trashes
+
+# Node.js (for nodejs_logger_server)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json # If you use yarn.lock, or vice-versa. Commit one or the other.
+# yarn.lock # If you use package-lock.json
+coverage/
+dist/ # Common build output directory
+.env # Environment variables - sensitive
