@@ -1,0 +1,45 @@
+# Python (for python_simulator)
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environment
+# If your venv is inside the python_simulator directory like 'python_simulator/venv/'
+# this pattern will catch it.
+venv/
+.venv/
+env/
+ENV/
+# If venv is at the root
+# /venv/
+# /.venv/
+
+# Distribution / packaging
+.Python
+build/ # Also common for Python build outputs
+develop-eggs/
+dist/ # Also common for Python distribution outputs
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Specific log files if you create them
+# logs/
+# *.log
+
+# Operating System files
+desktop.ini
+.ゴミ箱/
+.Trashes
